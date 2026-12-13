@@ -96,20 +96,21 @@ All errors are written to **stderr** as `{ "error": "...", "code": "..." }` and 
   `/jobs/api/companies/<company>/jobs/<job>`), described at `https://himalayas.app/api`
   with an OpenAPI spec at `https://himalayas.app/docs/openapi.json`. See `url-reference.md`.
 - Access rules (checked 2026-12-11 against the terms page marked "Current as of December 10, 2026"):
-  - `himalayas.app/robots.txt` has `Allow: /` for every user agent and no rule for `/jobs/api`
-    (it disallows only HTML search/pagination pages and `/apply`); it declares
-    `Content-Signal: search=yes, ai-input=yes, ai-train=yes`.
+  - `himalayas.app/robots.txt` has `Allow: /` for every user agent and no rule for `/jobs/api`.
+    It disallows `/apply`, the HTML search pages (`/jobs?q=` and its localised forms) and
+    paginated listing URLs (`/jobs?page=`, `/companies/*?page=` and the like), and declares
+    `Content-Signal: search=yes, ai-input=yes, ai-train=yes`. The CLI requests none of those paths.
   - The site terms forbid scraping (clause 30), but clause 30A exempts "use of our public API,
     job feeds and MCP server in line with their published documentation and rate limits", and
     the API terms (`himalayas.app/terms#api`, clause 113) allow "personal and commercial
     integrations". A personal agent "must not collect or republish data in bulk".
-  - Clause 113(a): every Apply action must use the `applicationLink` the API returns, not a
-    direct link to the employer or its applicant tracking system. `detail` passes it through
-    unchanged as `applyUrl`.
-  - Clause 113(d): cache job data where you can, stay inside the request limits, and remove jobs
-    once they expire. The CLI keeps no store of its own; `detail` reports `applicationDeadline`
-    and exits with `JOB_CLOSED` on an expired job, so a caller that saves results should drop
-    them by then.
+  - Clause 113(a): "Every Apply action for a job from Himalayas must use the applicationLink
+    supplied by the API. Do not replace it with a direct employer or applicant tracking system
+    link." `detail` passes it through unchanged as `applyUrl`.
+  - Clause 113(d): "Cache job data where you can, stay within your request limits, and remove
+    jobs once they expire." The CLI makes one request per command and keeps no store of its own;
+    `detail` reports `applicationDeadline` and exits with `JOB_CLOSED` on an expired job, so a
+    caller that saves results should drop them by then.
   - If results are ever shown to others, the API terms also require crediting Himalayas with a
     visible link and not passing the jobs to other job boards, aggregators, Google Jobs or
     LinkedIn Jobs.
