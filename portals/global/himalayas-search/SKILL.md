@@ -95,7 +95,9 @@ All errors are written to **stderr** as `{ "error": "...", "code": "..." }` and 
 - Data source is Himalayas' documented public API (`/jobs/api/search` and
   `/jobs/api/companies/<company>/jobs/<job>`), described at `https://himalayas.app/api`
   with an OpenAPI spec at `https://himalayas.app/docs/openapi.json`. See `url-reference.md`.
-- Access rules (checked 2026-12-11 against the terms page marked "Current as of December 10, 2026"):
+- Access rules (checked 2026-12-16). The terms page carries no revision date: its "Current as
+  of" line shows the day before or the day of the visit (December 10 on 2026-12-11, December 16
+  on 2026-12-16), so the check date is what dates the quotes below.
   - `himalayas.app/robots.txt` has `Allow: /` for every user agent and no rule for `/jobs/api`.
     It disallows `/apply`, the HTML search pages (`/jobs?q=` and its localised forms) and
     paginated listing URLs (`/jobs?page=`, `/companies/*?page=` and the like), and declares
