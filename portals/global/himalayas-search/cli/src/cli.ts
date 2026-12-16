@@ -5,6 +5,7 @@
 
 import { runSearch, SORTS, type SearchOpts } from "./commands/search.js"
 import { runDetail, type DetailOpts } from "./commands/detail.js"
+import { writeError } from "./helpers.js"
 
 interface Flags {
   _: string[]
@@ -42,7 +43,7 @@ USAGE
 
 SEARCH FLAGS
   --query, -q <text>       Keywords (job title, skill, or role).
-  --location, -l <country> Country the candidate lives in: ISO code ("BR") or name ("Brazil").
+  --location, -l <country> Country the candidate lives in: ISO code ("DE") or name ("Germany").
                            Includes worldwide roles open to that country.
   --exclude-worldwide      With --location: drop worldwide roles, keep country-restricted ones.
   --worldwide              Only worldwide-friendly roles.
@@ -56,9 +57,9 @@ SEARCH FLAGS
   --format <fmt>           json (default) | table | plain.
 
 EXAMPLES
-  bun run src/cli.ts search -q "junior developer" -l BR --seniority Entry-level --format table
-  bun run src/cli.ts search -q "intern developer" -l BR --type Intern --format table
-  bun run src/cli.ts search -q "n8n" -l BR --sort recent --jobage 14 --format table
+  bun run src/cli.ts search -q "junior developer" -l DE --seniority Entry-level --format table
+  bun run src/cli.ts search -q "developer" -l IN --type Intern --format table
+  bun run src/cli.ts search -q "automation" -l GB --sort recent --jobage 14 --format table
   bun run src/cli.ts detail devsu/junior-semi-senior-developers-fully-automated-process-8262431768 --format plain
 `
 
@@ -84,7 +85,7 @@ const KNOWN_FLAGS: Record<string, Set<string>> = {
 }
 
 function badArg(error: string): number {
-  process.stderr.write(JSON.stringify({ error, code: "BAD_ARG" }) + "\n")
+  writeError(error, "BAD_ARG")
   return 1
 }
 
@@ -101,12 +102,7 @@ async function main(): Promise<number> {
   if (known) {
     for (const key of Object.keys(flags)) {
       if (key === "_" || known.has(key)) continue
-      process.stderr.write(
-        JSON.stringify({
-          error: `unknown flag --${key} for '${cmd}' - flags are never silently ignored; see --help for supported flags`,
-          code: "UNKNOWN_FLAG",
-        }) + "\n",
-      )
+      writeError(`unknown flag --${key} for '${cmd}' - flags are never silently ignored; see --help for supported flags`, "UNKNOWN_FLAG")
       return 1
     }
   }
@@ -160,7 +156,7 @@ async function main(): Promise<number> {
     }
     const id = positionals[1]
     if (!id) {
-      process.stderr.write(JSON.stringify({ error: "detail requires a job <id> or <url> from a search result", code: "NO_ID" }) + "\n")
+      writeError("detail requires a job <id> or <url> from a search result", "NO_ID")
       return 1
     }
     if (flags.format === true) return badArg("--format requires a value")
@@ -170,7 +166,7 @@ async function main(): Promise<number> {
     return runDetail(opts)
   }
 
-  process.stderr.write(JSON.stringify({ error: `Unknown command "${cmd}"`, code: "BAD_CMD" }) + "\n")
+  writeError(`Unknown command "${cmd}"`, "BAD_CMD")
   return 1
 }
 
